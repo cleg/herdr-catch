@@ -14,7 +14,7 @@ Cmd-click a recognized local `.md` path in a Herdr terminal on macOS. Use Ctrl-c
 
 ## Built from
 
-- `mods/herdr-catch/mod.json` registers a case-insensitive `.md` file link handler. Enable `herdr-catch` in the active layout’s `link_handlers` and add the choice under `options` as shown in the [README](README.md).
+- `mods/herdr-catch/mod.json` registers a case-insensitive `.md` file link handler. Enable `herdr-catch` in the active layout’s `link_handlers` and append the choice to the end of `options` as shown in the [README](README.md).
 - `link.js` reads the choice through `layoutOptions()` and calls `tab.new` or `pane.split`. It passes the resolved path as the preview’s `props.path`.
 - `main.js` reads the local file with `readTextFile()` and renders it with Herdr’s native `TextView.markdown`, with raw HTML disabled. The mod requires Herdr Desktop and runs without external programs or network requests.
 

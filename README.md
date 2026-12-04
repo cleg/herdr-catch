@@ -22,7 +22,7 @@ For remote terminals, Herdr passes `link.path: null`. Supporting remote files wo
 
 1. Copy the repository’s `mods/herdr-catch/` folder into `~/.config/herdr-app/mods/`.
 2. If you’re using a built-in layout, clone it with `layout.clone` and switch to the copy. Herdr adds newly discovered mods to the active custom layout. To enable the mod manually, add `"herdr-catch"` to the top-level `link_handlers` array in the layout JSON.
-3. Add this entry to the layout’s top-level `options` object.
+3. Append this entry to the end of the layout’s top-level `options` object. Herdr displays the options in file order, so **Open Markdown links in** appears at the bottom of the list in **Settings → Look**.
 
    ```json
    "herdr_catch_open_in": {
