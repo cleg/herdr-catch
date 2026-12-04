@@ -1,26 +1,28 @@
 # herdr-catch
 
-Мінімальний мод для Herdr Desktop. Cmd‑Click по розпізнаному локальному шляху до `.md` відкриває Markdown в окремій вкладці або в правому спліті. Ctrl‑Click виконує ту саму дію на інших платформах. Розширення перевіряється без урахування регістру.
+Preview files from terminal links without leaving Herdr. herdr-catch currently supports local Markdown files. Cmd-click a recognized path to an `.md` file to open it in a new tab or a split pane on the right. Use Ctrl-click on other platforms. The `.md` extension is matched case-insensitively.
 
-У **Settings → Look → Open Markdown links in** вибери **New tab** або **Split right**. Вибір зберігається для поточного layout. Початкове значення — **New tab**. Якщо вихідний термінал не має власної панелі, Markdown відкриється у вкладці.
+In **Settings → Look → Open Markdown links in**, choose **New tab** or **Split right**. Herdr saves the choice for the current layout. **New tab** is the default. If the source terminal has no pane to split, the preview opens in a tab.
 
-## Як це працює
+![Herdr terminal on the left and the rendered README in a split pane on the right](preview.png)
 
-- `mod.json` реєструє правило `kind: "file"` для `.md`. Herdr сам знаходить посилання під курсором і передає його в `handleLink({ link, source })`. Це публічний API з Herdr Desktop 0.1.17.
-- `link.js` бере перевірений `link.path` і викликає `tab.new` у просторі вихідного термінала або `pane.split` поруч із його панеллю. Результат `"handled"` зупиняє обробку кліка. Якщо шлях відсутній, `"pass"` передає подію далі.
-- `main.js` отримує шлях із Herdr `props()`, читає файл через `readTextFile` і показує його через нативний GPUI `TextView.markdown`. Перегляд підтримує прокручування й виділення тексту. Потрібен лише Herdr Desktop, без стороннього рендерера чи інструментів з npm.
+## How it works
 
-## Межі прототипу
+- `mod.json` registers a `kind: "file"` rule for `.md` links. Herdr detects the link under the cursor and passes it to `handleLink({ link, source })`. The public link handler API is available starting with Herdr Desktop 0.1.17.
+- `link.js` takes the resolved `link.path` and calls `tab.new` in the source terminal’s space or `pane.split` beside its pane. Returning `"handled"` consumes the click. If the path is missing, `"pass"` lets Herdr continue handling it.
+- `main.js` gets the path from Herdr’s `props()`, reads the file with `readTextFile`, and renders it with GPUI’s native `TextView.markdown`. The preview supports scrolling and text selection. Herdr Desktop is the only dependency.
 
-Herdr може передати абсолютний шлях, відносний шлях із каталогом (`./notes.md`, `docs/notes.md`) або розпізнаний локальний `file://` URI. Окреме `notes.md` без каталогу API пропускає. Підтримуються файли UTF‑8 розміром до 1 МіБ. Позиція в діагностичному посиланні (`./notes.md:12`) доступна від Herdr, перегляд починається з початку файла.
+## Limitations
 
-Для віддалених терміналів Herdr передає `link.path: null`. Підтримка таких файлів потребуватиме розв’язання шляху на машині з `source.machine` та читання через `readTextFile(path, { on })`. Інші формати можна додавати окремими правилами в `mod.json` із власним рендерером за потреби.
+Herdr can resolve absolute paths, relative paths with a directory component (`./notes.md`, `docs/notes.md`), and recognized local `file://` URIs. A bare filename such as `notes.md` is skipped. The preview supports UTF-8 files up to 1 MiB. For links with a line number (`./notes.md:12`), the preview still starts at the beginning of the file.
 
-## Увімкнення
+For remote terminals, Herdr passes `link.path: null`. Supporting remote files would require resolving the path on `source.machine` and reading it with `readTextFile(path, { on })`. Additional formats can use separate rules in `mod.json` and their own renderers where needed.
 
-1. Скопіюй теку `mods/herdr-catch/` із репозиторію до `~/.config/herdr-app/mods/`.
-2. Зроби копію поточного вбудованого layout командою `layout.clone` і користуйся копією. Herdr додає щойно знайдений мод до активного персонального layout. Якщо потрібно увімкнути мод вручну, додай `"herdr-catch"` до кореневого масиву `link_handlers` у JSON цього layout.
-3. У кореневий об’єкт `options` цього layout додай налаштування нижче.
+## Installation
+
+1. Copy the repository’s `mods/herdr-catch/` folder into `~/.config/herdr-app/mods/`.
+2. If you’re using a built-in layout, clone it with `layout.clone` and switch to the copy. Herdr adds newly discovered mods to the active custom layout. To enable the mod manually, add `"herdr-catch"` to the top-level `link_handlers` array in the layout JSON.
+3. Add this entry to the layout’s top-level `options` object.
 
    ```json
    "herdr_catch_open_in": {
@@ -34,10 +36,10 @@ Herdr може передати абсолютний шлях, відносни�
    }
    ```
 
-4. Виведи в терміналі абсолютний шлях до цього README й натисни на нього з Cmd. Файл має відкритися у вкладці `README.md` або в спліті, залежно від налаштування.
+4. Print the absolute path to this README in the terminal and Cmd-click it (Ctrl-click on other platforms). The file opens in a `README.md` tab or a split pane, depending on your setting.
 
-## Джерела
+## References
 
-- [Herdr Mods, розділ Terminal link handlers](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/defaults/AGENTS.md#terminal-link-handlers)
-- [API модуля `herdr`](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/defaults/herdr.d.ts)
-- [Команда `tab.new`](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/docs/commands.md#tabnew)
+- [Herdr terminal link handlers](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/defaults/AGENTS.md#terminal-link-handlers)
+- [Herdr module API](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/defaults/herdr.d.ts)
+- [`tab.new` command](https://github.com/herdrdev/herdr-app/blob/5878172fc3ce423b9a24140d667a6c0a86eb33f5/docs/commands.md#tabnew)

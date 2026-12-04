@@ -2,6 +2,8 @@
 
 Preview files from terminal links without leaving Herdr. The mod currently opens local Markdown files in a tab or a split pane on the right.
 
+![herdr-catch rendering Markdown beside the terminal in Herdr](preview.png)
+
 ## What you see
 
 A single-line file path appears above the rendered Markdown. The document fills the rest of the pane, scrolls vertically, and supports text selection. It uses Herdr’s theme and shows a status message while loading or if the file cannot be read.
